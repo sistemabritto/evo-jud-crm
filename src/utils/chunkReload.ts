@@ -3,7 +3,7 @@
 // nothing: the white screen. Reload once to pick up the new build; the
 // session flag stops a reload loop if the failure has another cause.
 const FLAG = 'evo:chunk-reload-at';
-const WINDOW_MS = 60_000;
+const WINDOW_MS = 10 * 60_000;
 
 export const shouldReloadForChunkError = (now: number, storage: Pick<Storage, 'getItem' | 'setItem'>): boolean => {
   const last = Number(storage.getItem(FLAG) || 0);

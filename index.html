@@ -5,6 +5,27 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>Evo CRM</title>
+      <script>
+      // Antes do app: se o script principal ou um pedaço dele não carregar
+      // (deploy novo, aba antiga), recarrega uma vez a cada 10 min em vez de
+      // ficar na tela branca. O app instala a mesma regra para imports lazy.
+      (function () {
+        var KEY = 'evo:chunk-reload-at';
+        function reloadOnce() {
+          try {
+            var last = Number(sessionStorage.getItem(KEY) || 0);
+            if (last && Date.now() - last < 600000) return;
+            sessionStorage.setItem(KEY, String(Date.now()));
+          } catch (e) { return; }
+          location.reload();
+        }
+        window.addEventListener('error', function (event) {
+          var el = event.target;
+          if (el && el.tagName === 'SCRIPT' && /\/assets\//.test(el.src || '')) reloadOnce();
+          if (el && el.tagName === 'LINK' && el.rel === 'modulepreload') reloadOnce();
+        }, true);
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

@@ -14,12 +14,12 @@ describe('shouldReloadForChunkError', () => {
   it('does not loop when the chunk fails again right after the reload', () => {
     const storage = memoryStorage();
     shouldReloadForChunkError(1_000_000, storage);
-    expect(shouldReloadForChunkError(1_010_000, storage)).toBe(false);
+    expect(shouldReloadForChunkError(1_500_000, storage)).toBe(false);
   });
 
   it('reloads again after the window', () => {
     const storage = memoryStorage();
     shouldReloadForChunkError(1_000_000, storage);
-    expect(shouldReloadForChunkError(1_100_000, storage)).toBe(true);
+    expect(shouldReloadForChunkError(1_700_000, storage)).toBe(true);
   });
 });
