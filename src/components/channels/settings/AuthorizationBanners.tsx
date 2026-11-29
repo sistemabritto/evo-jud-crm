@@ -441,10 +441,8 @@ const AuthorizationSuccessBanner: React.FC<{
             phone_number_id: signupData.phone_number_id || '',
           });
 
-        // Prefer phone_number_id from the Embedded Signup event because the backend
-        // may return a different one (first phone on the account) — same rule as
-        // CloudWhatsappForm.handleConnectionSuccess.
-        const phoneNumberId = signupData.phone_number_id || backendPhoneNumberId || '';
+        // The backend validated the session's number against the WABA.
+        const phoneNumberId = backendPhoneNumberId || '';
 
         await InboxesService.update(inbox.id, {
           channel: {

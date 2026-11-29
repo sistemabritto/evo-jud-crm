@@ -16,15 +16,15 @@ export const WA_EMBEDDED_SIGNUP_EXTRAS = {
 
 export const WA_COEXISTENCE_FINISH_EVENT = 'FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING';
 
-// Meta posts the session from facebook.com subdomains (www, web, business...).
-export const isFacebookOrigin = (origin: string): boolean => {
-  try {
-    const { protocol, hostname } = new URL(origin);
-    return protocol === 'https:' && (hostname === 'facebook.com' || hostname.endsWith('.facebook.com'));
-  } catch {
-    return false;
-  }
-};
+// Origins the Embedded Signup popup posts the session from. Exact list: a
+// suffix match would also trust any page Meta hosts under facebook.com.
+const META_SIGNUP_ORIGINS = new Set([
+  'https://www.facebook.com',
+  'https://web.facebook.com',
+  'https://business.facebook.com',
+]);
+
+export const isFacebookOrigin = (origin: string): boolean => META_SIGNUP_ORIGINS.has(origin);
 
 // provider_config flags that make the backend skip number registration and
 // run the one-shot contacts/history sync (smb_app_data) that Meta only allows

@@ -205,9 +205,9 @@ export const CloudWhatsappForm = ({ form, onFormChange, canFB, onCancel }: Cloud
       );
       onFormChange('phone_number', result.phone_number?.replace(/\s+/g, '').replace('-', '') || '');
       onFormChange('api_key', result.access_token || '');
-      // Prioritize the phone_number_id directly from the Meta Embedded Signup event (data.phone_number_id)
-      // because the backend (result.phone_number_id) might return a different number (e.g. the first one on the account)
-      onFormChange('phone_number_id', data.phone_number_id || result.phone_number_id || '');
+      // The backend checks the session's phone_number_id against the WABA and
+      // returns the matching pair, so number and id always belong together.
+      onFormChange('phone_number_id', result.phone_number_id || '');
       onFormChange('business_account_id', result.business_account_id || '');
       onFormChange('waba_id', result.waba_id || '');
       onFormChange('is_business_app_onboarding', data.isCoexistence === true);

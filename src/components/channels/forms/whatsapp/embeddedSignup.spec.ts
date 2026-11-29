@@ -13,7 +13,7 @@ describe('WA_EMBEDDED_SIGNUP_EXTRAS', () => {
 });
 
 describe('isFacebookOrigin', () => {
-  it.each(['https://www.facebook.com', 'https://web.facebook.com', 'https://business.facebook.com', 'https://facebook.com'])(
+  it.each(['https://www.facebook.com', 'https://web.facebook.com', 'https://business.facebook.com'])(
     'accepts %s',
     origin => expect(isFacebookOrigin(origin)).toBe(true),
   );
@@ -22,6 +22,7 @@ describe('isFacebookOrigin', () => {
     'http://www.facebook.com',
     'https://evilfacebook.com',
     'https://facebook.com.evil.io',
+    'https://apps.facebook.com',
     'https://evocrm.sistemabritto.com.br',
     'null',
     '',
