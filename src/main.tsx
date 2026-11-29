@@ -8,6 +8,10 @@ import './i18n/config'; // Importar configuração do i18n
 import App from './App.tsx';
 import { initTheme } from './utils/themeUtils';
 import { initGA4 } from './utils/ga4Utils';
+import { installChunkReload } from './utils/chunkReload';
+
+// Recarrega uma vez se um pedaço do app sumiu depois de um deploy (tela branca).
+installChunkReload();
 
 // Inicialização do tema antes do React montar
 initTheme();
