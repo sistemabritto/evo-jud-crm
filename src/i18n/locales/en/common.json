@@ -121,6 +121,8 @@
         "searchAll": "Searching all components",
         "noResults": "No components found for \"{{query}}\"",
         "dragToAdd": "Drag to add",
+        "open": "Blocks",
+        "collapse": "Collapse",
         "allComponents": "All",
         "allDescription": "All components"
       }
