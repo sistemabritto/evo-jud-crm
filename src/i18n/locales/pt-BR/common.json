@@ -121,6 +121,8 @@
         "searchAll": "Buscando em todos os componentes",
         "noResults": "Nenhum componente encontrado para \"{{query}}\"",
         "dragToAdd": "Arraste para adicionar",
+        "open": "Blocos",
+        "collapse": "Recolher",
         "allComponents": "Todos",
         "allDescription": "Todos os componentes"
       }

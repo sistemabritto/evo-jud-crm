@@ -80,6 +80,41 @@ describe('useChannelSubmission.submitCreate', () => {
     });
   });
 
+  it('marks a coexistence WhatsApp Cloud number so the backend syncs it and skips registration', async () => {
+    const payload = await submit('whatsapp', 'whatsapp_cloud', {
+      name: 'wa-coex',
+      phone_number: '+5511999999999',
+      api_key: 'key',
+      phone_number_id: 'pnid',
+      business_account_id: 'baid-123',
+      waba_id: 'waba',
+      is_business_app_onboarding: true,
+    });
+
+    expect(payload.channel.provider_config).toMatchObject({
+      api_key: 'key',
+      waba_id: 'waba',
+      is_business_app_onboarding: true,
+      enable_sync_features: true,
+      setup_actions: { enable_sync_features: true, register_phone_number: false },
+    });
+  });
+
+  it('keeps a regular WhatsApp Cloud number free of coexistence flags', async () => {
+    const payload = await submit('whatsapp', 'whatsapp_cloud', {
+      name: 'wa-cloud',
+      phone_number: '+5511999999999',
+      api_key: 'key',
+      phone_number_id: 'pnid',
+      business_account_id: 'baid-123',
+      waba_id: 'waba',
+      is_business_app_onboarding: false,
+    });
+
+    expect(payload.channel.provider_config).not.toHaveProperty('is_business_app_onboarding');
+    expect(payload.channel.provider_config).not.toHaveProperty('setup_actions');
+  });
+
   it('builds the SMS Twilio payload', async () => {
     const payload = await submit('sms', 'twilio', {
       name: 'sms-twilio',

@@ -13,7 +13,7 @@ import {
 } from '@evoapi/design-system';
 import {
   Search,
-  X,
+  PanelLeftClose,
   Plus,
   MoveRight,
   Layers,
@@ -176,7 +176,7 @@ export function BaseNodePanel({
             draggable
             onDragStart={event => onDragStart(event, node.id)}
             className={cn(
-              'group flex items-center gap-3 p-3 border rounded-lg cursor-grab transition-all duration-200',
+              'group flex items-center gap-2.5 px-2.5 py-2 border rounded-lg cursor-grab transition-all duration-200',
               'bg-sidebar border-sidebar-border hover:bg-sidebar-accent/50 hover:border-sidebar-border',
               'hover:shadow-md',
               nodeClassName,
@@ -184,11 +184,11 @@ export function BaseNodePanel({
           >
             <div
               className={cn(
-                'flex items-center justify-center w-10 h-10 rounded-lg transition-all duration-200',
+                'flex items-center justify-center w-8 h-8 rounded-md shrink-0 transition-all duration-200',
                 'bg-sidebar-accent/30 border border-sidebar-border group-hover:scale-105',
               )}
             >
-              <node.icon className={cn('h-5 w-5', node.color)} />
+              <node.icon className={cn('h-4 w-4', node.color)} />
             </div>
             <div className="flex-1 min-w-0">
               <span className="font-medium block text-sm text-sidebar-foreground">
@@ -201,7 +201,7 @@ export function BaseNodePanel({
             <div
               onClick={() => handleNodeAdd(node.id)}
               className={cn(
-                'flex items-center justify-center h-8 w-8 rounded-md',
+                'flex items-center justify-center h-7 w-7 shrink-0 rounded-md',
                 'bg-sidebar-accent/50 border border-sidebar-border text-sidebar-foreground/60',
                 'hover:bg-primary hover:text-primary-foreground hover:border-primary transition-all',
               )}
@@ -231,34 +231,36 @@ export function BaseNodePanel({
 
   return (
     <div className={cn(
-      'bg-sidebar border border-sidebar-border rounded-lg shadow-lg transition-all duration-300 ease-in-out overflow-hidden',
+      'bg-sidebar border border-sidebar-border rounded-lg shadow-lg transition-all duration-300 ease-in-out overflow-hidden flex flex-col max-h-full',
       width,
       className
     )}>
       {/* Header */}
       <div className={cn(
-        'px-4 pt-4 pb-3 border-b border-sidebar-border',
+        'px-3 pt-2.5 pb-2 border-b border-sidebar-border',
         headerClassName
       )}>
         <div className="flex items-center justify-between text-sidebar-foreground">
           <div className="flex items-center gap-2">
-            <Layers className="h-5 w-5 text-primary" />
-            <h3 className="font-semibold text-lg">{finalTitle}</h3>
+            <Layers className="h-4 w-4 text-primary" />
+            <h3 className="font-semibold text-sm">{finalTitle}</h3>
           </div>
           {onClose && (
             <button
               onClick={onClose}
-              className="h-8 w-8 rounded-md flex items-center justify-center text-sidebar-foreground/60 hover:text-sidebar-foreground hover:bg-sidebar-accent/50 transition-colors"
+              title={t('base.flow.panel.collapse')}
+              aria-label={t('base.flow.panel.collapse')}
+              className="h-7 w-7 rounded-md flex items-center justify-center text-sidebar-foreground/60 hover:text-sidebar-foreground hover:bg-sidebar-accent/50 transition-colors"
             >
-              <X className="h-4 w-4" />
+              <PanelLeftClose className="h-4 w-4" />
             </button>
           )}
         </div>
-        <p className="text-sm text-sidebar-foreground/70 mt-1">{finalSubtitle}</p>
+        <p className="text-xs text-sidebar-foreground/60 mt-0.5 leading-snug">{finalSubtitle}</p>
       </div>
 
       {/* Controles de busca e categoria */}
-      <div className="px-4 pt-3 pb-3 border-b border-sidebar-border space-y-3">
+      <div className="px-3 py-2 border-b border-sidebar-border space-y-2">
         {/* Busca */}
         {enableSearch && (
           <div className="relative">
@@ -268,7 +270,7 @@ export function BaseNodePanel({
               placeholder={t('base.flow.panel.search')}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-10 h-9 bg-sidebar-accent/30 border-sidebar-border text-sidebar-foreground placeholder:text-sidebar-foreground/50"
+              className="pl-9 h-8 text-sm bg-sidebar-accent/30 border-sidebar-border text-sidebar-foreground placeholder:text-sidebar-foreground/50"
             />
           </div>
         )}
@@ -276,7 +278,7 @@ export function BaseNodePanel({
         {/* Seletor de categoria */}
         {enableCategories && !searchQuery && (
           <Select value={activeTab} onValueChange={setActiveTab}>
-            <SelectTrigger className="w-full h-auto min-h-14 py-2.5 px-3 bg-sidebar-accent/30 border-sidebar-border text-sidebar-foreground">
+            <SelectTrigger className="w-full h-auto min-h-9 py-1.5 px-2.5 bg-sidebar-accent/30 border-sidebar-border text-sidebar-foreground">
               <div className="flex items-center gap-3 w-full">
                 {(() => {
                   const currentCategory = allCategories.find(cat => cat.value === activeTab);
@@ -323,7 +325,7 @@ export function BaseNodePanel({
 
       {/* Lista de nodes */}
       <div className={cn(
-        'px-4 pt-4 pb-4 space-y-3 overflow-y-auto',
+        'px-3 py-2 space-y-1.5 overflow-y-auto min-h-0 flex-1',
         maxHeight,
         contentClassName,
       )}>

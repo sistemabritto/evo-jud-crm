@@ -10,6 +10,7 @@ import {
   type HubChannel,
 } from '@/services/integrations';
 import { useFacebookSdk } from '@/hooks/useFacebookSdk';
+import { WA_EMBEDDED_SIGNUP_EXTRAS } from '@/components/channels/forms/whatsapp/embeddedSignup';
 
 /**
  * Hub-relayed Inbox creation button.
@@ -342,7 +343,7 @@ export default function HubConnectButton({
         config_id: info.meta_config_id,
         response_type: 'code',
         override_default_response_type: true,
-        extras: { version: 'v3', featureType: 'whatsapp_business_app_onboarding' },
+        extras: WA_EMBEDDED_SIGNUP_EXTRAS,
       },
     );
     return true;
