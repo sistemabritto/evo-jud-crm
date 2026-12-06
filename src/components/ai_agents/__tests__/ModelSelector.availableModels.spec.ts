@@ -36,6 +36,9 @@ const duplicatesOf = (values: string[]) => {
   });
 };
 
+// Emptied on purpose: every id it had passed its end of service (2026-09-27).
+const EMPTIED = ['perplexity'];
+
 describe('availableModels', () => {
   it('files every entry under a provider the picker knows', () => {
     const unknown = availableModels.filter(m => !PROVIDER_PREFIX[m.provider]);
@@ -66,7 +69,7 @@ describe('availableModels', () => {
 
   it('pins at least one entry per provider, so a failed listing is never an empty picker', () => {
     const empty = Object.keys(PROVIDER_PREFIX).filter(
-      p => !availableModels.some(m => m.provider === p),
+      p => !EMPTIED.includes(p) && !availableModels.some(m => m.provider === p),
     );
     expect(empty).toEqual([]);
   });

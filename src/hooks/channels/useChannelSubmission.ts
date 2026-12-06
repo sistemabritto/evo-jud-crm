@@ -28,6 +28,7 @@ import { ChannelType, FormData } from '@/hooks/channels/useChannelForm';
 import { useChannelValidation } from '@/hooks/channels/useChannelValidation';
 import { useAppDataStore } from '@/store/appDataStore';
 import { apiErrorMessage } from '@/utils/apiHelpers';
+import { COEXISTENCE_PROVIDER_CONFIG } from '@/components/channels/forms/whatsapp/embeddedSignup';
 
 export const useChannelSubmission = (form?: FormData) => {
   const navigate = useNavigate();
@@ -428,6 +429,7 @@ export const useChannelSubmission = (form?: FormData) => {
                   phone_number_id: getStr(form, 'phone_number_id'),
                   business_account_id: getStr(form, 'business_account_id'),
                   waba_id: getStr(form, 'waba_id'),
+                  ...(form.is_business_app_onboarding === true ? COEXISTENCE_PROVIDER_CONFIG : {}),
                 },
               },
             } as WhatsappCloudPayload;

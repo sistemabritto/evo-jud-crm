@@ -8,6 +8,7 @@ import { FormSection } from '../../shared/FormSection';
 import HubConnectButton from '@/components/inbox/HubConnectButton';
 import { FormActionBar } from '@/components/channels/shared/FormActionBar';
 import { PhoneInput } from '@/components/shared/PhoneInput';
+import { WA_COEXISTENCE_FINISH_EVENT, WA_EMBEDDED_SIGNUP_EXTRAS, isFacebookOrigin } from './embeddedSignup';
 
 // FB in window
 declare global {
@@ -45,6 +46,7 @@ export const CloudWhatsappForm = ({ form, onFormChange, canFB, onCancel }: Cloud
     onFormChange('phone_number_id', '');
     onFormChange('business_account_id', '');
     onFormChange('waba_id', '');
+    onFormChange('is_business_app_onboarding', false);
     setIsAutoFilled(false);
     setSessionInfo(null);
     setSdkResponse(null);
@@ -65,10 +67,7 @@ export const CloudWhatsappForm = ({ form, onFormChange, canFB, onCancel }: Cloud
   // Listen for Facebook postMessage events
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
-      if (
-        event.origin !== 'https://www.facebook.com' &&
-        event.origin !== 'https://web.facebook.com'
-      ) {
+      if (!isFacebookOrigin(event.origin)) {
         return;
       }
 
@@ -114,6 +113,7 @@ export const CloudWhatsappForm = ({ form, onFormChange, canFB, onCancel }: Cloud
           waba_id: waba_id || '',
           business_id: business_id || '',
           code: code || '',
+          isCoexistence: sessionInfo.event === WA_COEXISTENCE_FINISH_EVENT,
         });
       }
     }
@@ -181,15 +181,19 @@ export const CloudWhatsappForm = ({ form, onFormChange, canFB, onCancel }: Cloud
     waba_id: string;
     business_id?: string;
     code: string;
+    isCoexistence?: boolean;
   }) => {
     try {
       setIsLoading(true);
 
       // Step 1: Exchange code for access token and get channel data
+      // v4 coexistence may report only waba_id; the backend then derives the
+      // business portfolio and picks the number by phone_number_id.
       const payload = {
         code: data.code,
         business_account_id: data.business_id || '',
         waba_id: data.waba_id,
+        phone_number_id: data.phone_number_id || '',
       };
 
       const result = await WhatsappService.exchangeCode(payload);
@@ -201,11 +205,12 @@ export const CloudWhatsappForm = ({ form, onFormChange, canFB, onCancel }: Cloud
       );
       onFormChange('phone_number', result.phone_number?.replace(/\s+/g, '').replace('-', '') || '');
       onFormChange('api_key', result.access_token || '');
-      // Prioritize the phone_number_id directly from the Meta Embedded Signup event (data.phone_number_id)
-      // because the backend (result.phone_number_id) might return a different number (e.g. the first one on the account)
-      onFormChange('phone_number_id', data.phone_number_id || result.phone_number_id || '');
+      // The backend checks the session's phone_number_id against the WABA and
+      // returns the matching pair, so number and id always belong together.
+      onFormChange('phone_number_id', result.phone_number_id || '');
       onFormChange('business_account_id', result.business_account_id || '');
       onFormChange('waba_id', result.waba_id || '');
+      onFormChange('is_business_app_onboarding', data.isCoexistence === true);
       setIsAutoFilled(true);
 
       toast.success(t('cloudWhatsappForm.success.dataObtained'));
@@ -245,10 +250,7 @@ export const CloudWhatsappForm = ({ form, onFormChange, canFB, onCancel }: Cloud
       config_id: config.wpWhatsappConfigId,
       response_type: 'code',
       override_default_response_type: true,
-      extras: {
-        version: 'v3',
-        featureType: 'whatsapp_business_app_onboarding',
-      },
+      extras: WA_EMBEDDED_SIGNUP_EXTRAS,
     });
   };
 

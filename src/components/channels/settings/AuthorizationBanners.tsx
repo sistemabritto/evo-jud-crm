@@ -18,6 +18,7 @@ import InboxesService from '@/services/channels/inboxesService';
 import instagramService from '@/services/channels/instagramService';
 import EmailOauthService from '@/services/channels/emailOauthService';
 import { FACEBOOK_PAGE_SCOPES } from '../facebookScopes';
+import { WA_EMBEDDED_SIGNUP_EXTRAS, isFacebookOrigin } from '@/components/channels/forms/whatsapp/embeddedSignup';
 
 interface AuthorizationBannersProps {
   inbox: any;
@@ -437,12 +438,11 @@ const AuthorizationSuccessBanner: React.FC<{
             code: sdkCode,
             business_account_id: signupData.business_id || '',
             waba_id: signupData.waba_id,
+            phone_number_id: signupData.phone_number_id || '',
           });
 
-        // Prefer phone_number_id from the Embedded Signup event because the backend
-        // may return a different one (first phone on the account) — same rule as
-        // CloudWhatsappForm.handleConnectionSuccess.
-        const phoneNumberId = signupData.phone_number_id || backendPhoneNumberId || '';
+        // The backend validated the session's number against the WABA.
+        const phoneNumberId = backendPhoneNumberId || '';
 
         await InboxesService.update(inbox.id, {
           channel: {
@@ -468,10 +468,7 @@ const AuthorizationSuccessBanner: React.FC<{
 
     // Listen for the Embedded Signup postMessage (waba_id / phone_number_id / business_id).
     const messageHandler = (event: MessageEvent) => {
-      if (
-        event.origin !== 'https://www.facebook.com' &&
-        event.origin !== 'https://web.facebook.com'
-      ) {
+      if (!isFacebookOrigin(event.origin)) {
         return;
       }
       try {
@@ -536,10 +533,7 @@ const AuthorizationSuccessBanner: React.FC<{
           config_id: config.wpWhatsappConfigId,
           response_type: 'code',
           override_default_response_type: true,
-          extras: {
-            version: 'v3',
-            featureType: 'whatsapp_business_app_onboarding',
-          },
+          extras: WA_EMBEDDED_SIGNUP_EXTRAS,
         },
       );
     } catch (error: any) {

@@ -27,7 +27,12 @@ class WhatsappService {
   }
 
   // WhatsApp Cloud integration methods
-  async exchangeCode(payload: { code: string; business_account_id: string; waba_id: string }) {
+  async exchangeCode(payload: {
+    code: string;
+    business_account_id?: string;
+    waba_id: string;
+    phone_number_id?: string;
+  }) {
     const response = await api.post(`/whatsapp/authorization`, payload);
     return extractData<any>(response);
   }

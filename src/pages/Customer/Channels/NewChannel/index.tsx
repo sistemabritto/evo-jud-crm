@@ -554,7 +554,9 @@ export default function NewChannel({ initialChannelId, onExit }: NewChannelProps
                               !form.phone_number ||
                               !form.api_key ||
                               !form.phone_number_id ||
-                              !form.business_account_id ||
+                              // business_account_id is not required: v4
+                              // coexistence may not report it and the field is
+                              // hidden, so the button would stay disabled.
                               !form.waba_id)) ||
                           // Disable save for Evolution / Evolution Go until the health check passes
                           ((selectedProvider?.id === 'evolution' ||

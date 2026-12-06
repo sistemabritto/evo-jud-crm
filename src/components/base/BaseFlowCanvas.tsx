@@ -23,7 +23,8 @@ import {
 import './BaseFlow.css';
 
 import { Button } from '@evoapi/design-system';
-import { PanelRightOpen, PanelRightClose } from 'lucide-react';
+import { PanelLeftOpen } from 'lucide-react';
+import { useLanguage } from '@/hooks/useLanguage';
 import { useDnD } from '@/contexts/DnDContext';
 import { BaseFlowContextMenu } from './BaseFlowContextMenu';
 import { BaseFlowHelperLines } from './BaseFlowHelperLines';
@@ -66,6 +67,7 @@ export interface BaseFlowCanvasProps {
 
   // Side panel
   NodePanelComponent?: React.ComponentType<{ onClose: () => void }>;
+  /** Painel de blocos aberto ao entrar (padrão: sim; o botão recolhe). */
   showNodePanelByDefault?: boolean;
 
   // Extra config
@@ -150,7 +152,7 @@ export function BaseFlowCanvas({
   showBackground = true,
   backgroundVariant = 'dots',
   NodePanelComponent,
-  showNodePanelByDefault = false,
+  showNodePanelByDefault = true,
   connectionMode = ConnectionMode.Strict,
   snapToGrid = false,
   snapGrid = [15, 15],
@@ -193,6 +195,7 @@ export function BaseFlowCanvas({
     [setNodesState],
   );
 
+  const { t } = useLanguage('common');
   const [showNodePanel, setShowNodePanel] = useState(showNodePanelByDefault);
 
   // Context menu
@@ -645,8 +648,8 @@ export function BaseFlowCanvas({
             showZoom={true}
             showFitView={true}
             showInteractive={true}
-            orientation="vertical"
-            position="bottom-left"
+            orientation="horizontal"
+            position="bottom-center"
           />
         )}
 
@@ -660,26 +663,23 @@ export function BaseFlowCanvas({
         )}
 
         {/* Node panel toggle */}
-        {NodePanelComponent && (
-          <Panel position="top-right">
+        {NodePanelComponent && !showNodePanel && (
+          <Panel position="top-left" className="!m-2">
             <Button
               variant="outline"
               size="sm"
-              onClick={() => setShowNodePanel(!showNodePanel)}
-              className="h-10 w-10 p-0"
+              onClick={() => setShowNodePanel(true)}
+              className="h-8 gap-1.5 px-2 text-xs"
             >
-              {showNodePanel ? (
-                <PanelRightClose className="h-4 w-4" />
-              ) : (
-                <PanelRightOpen className="h-4 w-4" />
-              )}
+              <PanelLeftOpen className="h-4 w-4" />
+              {t('base.flow.panel.open')}
             </Button>
           </Panel>
         )}
 
         {/* Node panel */}
         {NodePanelComponent && showNodePanel && (
-          <Panel position="top-right" className="mt-12">
+          <Panel position="top-left" className="!m-2 max-h-[calc(100%-1rem)] flex">
             <NodePanelComponent onClose={() => setShowNodePanel(false)} />
           </Panel>
         )}

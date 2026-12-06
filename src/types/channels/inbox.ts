@@ -199,6 +199,9 @@ export interface WhatsappCloudPayload {
       phone_number_id: string;
       business_account_id: string;
       waba_id: string;
+      is_business_app_onboarding?: boolean;
+      enable_sync_features?: boolean;
+      setup_actions?: { enable_sync_features: boolean; register_phone_number: boolean };
     };
   };
 }
