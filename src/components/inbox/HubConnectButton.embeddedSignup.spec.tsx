@@ -51,11 +51,11 @@ async function criarInbox() {
   await screen.findByTestId('hub-waiting');
 }
 
-async function concluirNaMeta(payload: Record<string, unknown>) {
+async function concluirNaMeta(payload: Record<string, unknown>, origin = 'https://www.facebook.com') {
   await act(async () => {
     window.dispatchEvent(
       new MessageEvent('message', {
-        origin: 'https://www.facebook.com',
+        origin,
         data: JSON.stringify({ type: 'WA_EMBEDDED_SIGNUP', event: 'FINISH', data: payload }),
       }),
     );
@@ -115,6 +115,23 @@ describe('HubConnectButton — Embedded Signup na própria página', () => {
         connection_mode: 'meta',
       }),
     );
+  });
+
+  it.each([
+    ['https://business.facebook.com', 1],
+    ['https://facebook.com.exemplo.com', 0],
+  ])('trata o FINISH vindo de %s', async (origin, chamadas) => {
+    comAppEConfig();
+    vi.mocked(evolutionHubService.connectWhatsapp).mockResolvedValue(undefined);
+    await criarInbox();
+    await waitFor(() => expect(fbLogin).toHaveBeenCalled());
+
+    await act(async () => {
+      fbLogin.mock.calls[0][0]({ authResponse: { code: 'code-abc' } });
+    });
+    await concluirNaMeta({ phone_number_id: '111', waba_id: '222' }, origin);
+
+    expect(evolutionHubService.connectWhatsapp).toHaveBeenCalledTimes(chamadas);
   });
 
   it('trata o callback sem authResponse em vez de ficar conectando para sempre', async () => {

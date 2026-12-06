@@ -10,7 +10,7 @@ import {
   type HubChannel,
 } from '@/services/integrations';
 import { useFacebookSdk } from '@/hooks/useFacebookSdk';
-import { WA_EMBEDDED_SIGNUP_EXTRAS } from '@/components/channels/forms/whatsapp/embeddedSignup';
+import { WA_EMBEDDED_SIGNUP_EXTRAS, isFacebookOrigin } from '@/components/channels/forms/whatsapp/embeddedSignup';
 
 /**
  * Hub-relayed Inbox creation button.
@@ -60,8 +60,6 @@ interface SignupData {
   // Optional on the Hub (omitempty) and not always in Meta's FINISH payload.
   business_id?: string;
 }
-
-const META_ORIGINS = ['https://www.facebook.com', 'https://web.facebook.com'];
 
 // The Hub binds connection_mode as required on MetaConnectRequest, and its own
 // public widget always sends this literal for WhatsApp.
@@ -245,7 +243,7 @@ export default function HubConnectButton({
   // the Hub can only be called with both.
   useEffect(() => {
     const onMessage = (event: MessageEvent) => {
-      if (!META_ORIGINS.includes(event.origin)) return;
+      if (!isFacebookOrigin(event.origin)) return;
       try {
         const data = JSON.parse(event.data);
         if (data?.type !== 'WA_EMBEDDED_SIGNUP') return;
